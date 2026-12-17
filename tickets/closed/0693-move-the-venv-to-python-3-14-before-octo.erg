@@ -1,0 +1,27 @@
+%erg 0.1
+Title: Move the venv to Python 3.14 before October 2027
+Created: 2026-12-16
+Author: HDMX-coding-agent
+Closed: Verified the Python 3.14 pin and refreshed lock on 3.14.7 in 86b30310.
+
+--- log ---
+2026-12-16T14:12Z HDMX-coding-agent created
+2026-12-16T14:12Z HDMX-coding-agent filed from padme 0135
+2026-12-17T07:34Z HDMX-coding-agent Accepted for intake. Primary pyvenv.cfg confirms managed 3.11. No duplicate in tickets, recent commits or open PRs. AEDIST owns its environment, lock and CI. No conflicting ruling in ADR or project rules. First test: uv sync --locked on managed 3.14 and verify sys.version_info.
+2026-12-17T07:41Z HDMX-coding-agent Pickup confirmed the intake findings on d1f1d055. The author requested execution. uv sync --managed-python --locked created CPython 3.14.7, uv pip check passed for 73 packages, and make check passed. The CLI smoke test skipped because bare mode lacks a login (diagnostic fixed in 2f308869). The existing >=3.11 range admits 3.14. Refresh only reordered markers. No dependency exception.
+2026-12-17T07:41Z HDMX-coding-agent closed — Verified the Python 3.14 pin and refreshed lock on 3.14.7 in 86b30310.
+
+--- body ---
+## Context
+Python 3.11 reaches end of life in October 2027. This project's venv
+(`.venv`, read from `pyvenv.cfg` on 2026-12-16) runs Python 3.11 on a
+uv-managed interpreter. The padme Python policy
+(`design/2026-12-16-cache-and-python-policy.md` § Python policy in the padme
+repository) makes 3.14 the default and retires 3.11 and 3.13; each project
+moves when next touched, with a deadline of 2027-10. Tracker: padme 0135.
+
+## Exit criteria
+- [x] The venv is recreated on managed Python 3.14 (`uv venv --python 3.14`, or `uv sync` after the pin below).
+- [x] `.python-version` and `requires-python` name 3.14 (or a range that includes it); `uv.lock` is regenerated and committed.
+- [x] The project's own test or check command passes on 3.14.
+- [x] A dependency that has no 3.14 support is recorded here as an exception with its reason, and padme 0135 is told through its tickets.
