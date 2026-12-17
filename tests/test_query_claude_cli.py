@@ -137,6 +137,14 @@ def test_nonzero_exit_raises():
             query_claude_cli("claude-sonnet-4-6", [{"role": "user", "content": "ping"}])
 
 
+def test_nonzero_exit_reports_error_after_long_usage_metadata():
+    payload = {"usage": {"padding": "x" * 600}, "is_error": True, "result": "Not logged in"}
+    proc = _completed_process(json.dumps(payload), returncode=1)
+    with patch.object(subprocess, "run", return_value=proc):
+        with pytest.raises(RuntimeError, match="claude CLI exited 1: Not logged in"):
+            query_claude_cli("claude-sonnet-4-6", [{"role": "user", "content": "ping"}])
+
+
 def test_is_error_in_payload_raises():
     """A 200 OK with is_error=true in the JSON is treated as a hard failure."""
     payload = {**SAMPLE_RESPONSE, "is_error": True, "result": "model overloaded"}

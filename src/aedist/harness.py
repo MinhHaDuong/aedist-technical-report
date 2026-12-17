@@ -559,9 +559,15 @@ def query_claude_cli(
     wall_seconds = round(time.monotonic() - t0, 3)
 
     if proc.returncode != 0:
-        stderr_preview = (proc.stderr or "").strip()[:500]
-        stdout_preview = (proc.stdout or "").strip()[:500]
-        details = stderr_preview or stdout_preview or "no output"
+        # The JSON result can follow hundreds of characters of usage metadata.
+        stdout = (proc.stdout or "").strip()
+        try:
+            payload = json.loads(stdout)
+        except json.JSONDecodeError:
+            payload = None
+        if isinstance(payload, dict) and payload.get("is_error") and payload.get("result"):
+            stdout = str(payload["result"])
+        details = ((proc.stderr or "").strip() or stdout or "no output")[:500]
         raise RuntimeError(f"claude CLI exited {proc.returncode}: {details}")
 
     data = json.loads(proc.stdout)
